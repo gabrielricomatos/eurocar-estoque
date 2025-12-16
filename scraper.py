@@ -1,37 +1,32 @@
-name: Atualizar estoque
+import json
+from datetime import datetime
 
-on:
-  schedule:
-    - cron: "*/5 * * * *"  # roda a cada 5 minutos
-  workflow_dispatch: {}     # permite rodar manualmente
+# Simulação de dados de veículos
+carros = [
+    {
+        "modelo": "Fiat Argo 1.0",
+        "ano": "2021",
+        "km": "35.000",
+        "cor": "Branco",
+        "preco": "R$ 58.900",
+        "link": "https://eurocarveiculos.com/veiculo/argo-2021"
+    },
+    {
+        "modelo": "Chevrolet Onix LT",
+        "ano": "2020",
+        "km": "42.000",
+        "cor": "Prata",
+        "preco": "R$ 62.500",
+        "link": "https://eurocarveiculos.com/veiculo/onix-2020"
+    }
+]
 
-jobs:
-  scrape:
-    runs-on: ubuntu-latest
+data = {
+    "atualizado_em": datetime.utcnow().isoformat() + "Z",
+    "quantidade": len(carros),
+    "veiculos": carros,
+}
 
-    steps:
-      - name: Checkout do repositório
-        uses: actions/checkout@v4
-
-      - name: Configurar Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Instalar dependências
-        run: |
-          pip install requests beautifulsoup4
-
-      - name: Executar o scraper
-        run: |
-          python scraper.py
-
-      - name: Commit e push do estoque.json
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
-        run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add estoque.json
-          git commit -m "Atualiza estoque automático" || echo "Sem mudanças para commitar"
-          git push https://x-access-token:${GH_TOKEN}@github.com/gabrielricomatos/eurocar-estoque.git HEAD:main
+# Salva o JSON no repositório
+with open("estoque.json", "w", encoding="utf-8") as f:
+    json.dump(data, f, ensure_ascii=False, indent=2)
